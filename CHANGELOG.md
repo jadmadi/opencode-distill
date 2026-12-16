@@ -2,6 +2,15 @@
 
 Notable changes to opencode-distill. Versions use CalVer (YYYY.MM.MICRO).
 
+## 2026.12.0
+
+- Create artifact files atomically with exclusive create so concurrent apply
+  calls cannot both report written or overwrite an artifact.
+- Use `ctx.experimental.generate.text` for the analysis call.
+- Update docs for OpenCode 2.5.1 and the current session list API.
+- Add a Tear model test for concurrent artifact applies.
+- Verified against OpenCode 2.5.1.
+
 ## 2026.10.1
 
 - Verified against OpenCode 2.1.4. No behavior change.
