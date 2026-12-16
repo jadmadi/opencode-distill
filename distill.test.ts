@@ -41,7 +41,7 @@ function makeCtx(options: { model?: any; messages?: any[]; json?: string } = {})
       },
       get: async () => ({ model: options.model === undefined ? { providerID: "p", id: "m" } : options.model }),
     },
-    generate: { text: async () => ({ text: options.json ?? "[]" }) },
+    experimental: { generate: { text: async () => ({ text: options.json ?? "[]" }) } },
     command: { transform: (callback: any) => callback({ add: (definition: any) => commands.push(definition) }) },
   }
   return { ctx, store, commands, contextCalls }
@@ -147,6 +147,13 @@ describe("writeArtifact", () => {
     expect(text).toContain("name: deploy-check")
     expect(text).toContain("1. run tests")
     expect(await writeArtifact(skill)).toBe("duplicate")
+  })
+
+  test("only one of two concurrent writes creates the artifact", async () => {
+    const dir = root()
+    const results = await Promise.all([writeArtifact(skill), writeArtifact(skill)])
+    expect(results.sort()).toEqual(["duplicate", "written"])
+    expect(readFileSync(join(dir, "skills/deploy-check/SKILL.md"), "utf8")).toContain("name: deploy-check")
   })
 
   test("writes a command with a description", async () => {

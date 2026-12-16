@@ -19,9 +19,9 @@ curl -fsSL \
   -o ~/.config/opencode/plugins/distill.ts
 ```
 
-For one project, put it in `.opencode/plugins/`. Tested against OpenCode v2.1.4.
+For one project, put it in `.opencode/plugins/`. Tested against OpenCode v2.5.1.
 
-To pin a release, replace `main` in the URL with a tag such as `v2026.10.1`.
+To pin a release, replace `main` in the URL with a tag such as `v2026.12.0`.
 
 ## Use
 
@@ -36,6 +36,9 @@ The command prints the candidates and their confidence. Nothing is written until
 `apply`. A candidate whose target file already exists is reported as a duplicate.
 
 ## Where files go
+
+Artifacts are created exclusively, so a concurrent apply reports a duplicate
+instead of overwriting the file.
 
 Approved artifacts are written under `DISTILL_ROOT`, or `~/.config/opencode/` by
 default:
@@ -57,6 +60,7 @@ testing. Set `DISTILL_MODEL` to a working model, for example
 
 ```sh
 bun test
+aube run test:tear
 ```
 
 ## Attribution

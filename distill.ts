@@ -10,9 +10,11 @@
 // The host provides @opencode/plugin at runtime, so this file uses
 // Plugin.define.
 
+import { mkdir, writeFile } from "node:fs/promises"
+import { dirname } from "node:path"
 import { Plugin } from "@opencode/plugin"
 
-const VERSION = "2026.10.1"
+const VERSION = "2026.12.0"
 
 type Kind = "skill" | "command" | "agent"
 
@@ -215,9 +217,14 @@ function renderArtifact(candidate: Candidate): string {
 
 async function writeArtifact(candidate: Candidate): Promise<"written" | "duplicate"> {
   const path = artifactPath(candidate)
-  if (await Bun.file(path).exists()) return "duplicate"
-  await Bun.write(path, renderArtifact(candidate))
-  return "written"
+  await mkdir(dirname(path), { recursive: true })
+  try {
+    await writeFile(path, renderArtifact(candidate), { flag: "wx" })
+    return "written"
+  } catch (error) {
+    if ((error as { code?: unknown })?.code === "EEXIST") return "duplicate"
+    throw error
+  }
 }
 
 function describe(candidates: Candidate[]): string {
@@ -264,7 +271,7 @@ const plugin = Plugin.define({
           const model = await resolveModel(ctx, sessionID)
           if (!model?.providerID || !model?.id) throw new Error("could not resolve the model; set DISTILL_MODEL")
 
-          const result = await ctx.generate.text({
+          const result = await ctx.experimental.generate.text({
             model: { providerID: model.providerID, id: model.id },
             prompt: candidatePrompt(transcript),
           })
